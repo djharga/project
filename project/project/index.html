@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="مولّد برومبتات احترافي لتحويل الوصف البشري إلى برومبتات AI لتطوير المواقع" />
+  <meta name="keywords" content="برومبتات, AI, تطوير المواقع, مولّد برومبتات, prompt generator, web development" />
+  <meta name="author" content="ICODE" />
+  <meta name="theme-color" content="#6ee7b7" />
+  <meta property="og:title" content="مولّد برومبتات لتطوير المواقع — ICODE" />
+  <meta property="og:description" content="مولّد برومبتات احترافي لتحويل الوصف البشري إلى برومبتات AI لتطوير المواقع" />
+  <meta property="og:type" content="website" />
+  <title>مولّد برومبتات لتطوير المواقع — ICODE</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="brand">
+        <div class="logo-wrapper">
+          <div class="logo-container">
+            <img src="assets/logo.svg" alt="ICODE Logo" class="logo" />
+            <div class="logo-glow"></div>
+          </div>
+          <span class="logo-text">ICODE</span>
+        </div>
+        <h1>مولّد برومبتات لتطوير المواقع</h1>
+      </div>
+      <nav class="nav">
+        <button id="toggleTheme" aria-label="تبديل بين الوضع الداكن والفاتح" title="تبديل الوضع">الوضع</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="panel input-panel">
+      <h2>وصِف ما تريده (نص بشري)</h2>
+      <textarea id="humanInput" placeholder="اكتب مواصفات الموقع أو المشكلة هنا...&#10;&#10;مثال: موقع بطيء على الهواتف المحمولة، يحتاج تحسين SEO وأمان أفضل" aria-label="حقل إدخال الوصف" rows="8"></textarea>
+
+      <div class="controls">
+        <label>API Provider
+          <select id="apiProvider">
+            <option value="openai" selected>OpenAI (GPT-3.5/4)</option>
+            <option value="claude">Anthropic Claude</option>
+            <option value="gemini">Google Gemini</option>
+          </select>
+        </label>
+
+        <label>API Key (اختياري - سيتم استخدام Environment Variables إذا لم يتم إدخال)
+          <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off" />
+          <small style="color: var(--muted); font-size: 11px;">سيتم حفظه محلياً في المتصفح فقط</small>
+        </label>
+
+        <label>نمط البرومبت
+          <select id="promptStyle">
+            <option value="creative">إبداعي</option>
+            <option value="concise" selected>مباشر ومهني</option>
+            <option value="technical">تقني مفصّل</option>
+          </select>
+        </label>
+
+        <label>صيغة الإخراج
+          <select id="outputFormat">
+            <option value="text">نص</option>
+            <option value="json">JSON</option>
+            <option value="md">Markdown</option>
+          </select>
+        </label>
+
+        <label>طول الاستجابة
+          <select id="length">
+            <option value="short">قصير</option>
+            <option value="medium" selected>متوسط</option>
+            <option value="long">طويل</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="apiStatus" style="margin-top: 12px; font-size: 13px; color: var(--muted);"></div>
+
+      <div class="actions">
+        <button id="analyzeBtn" aria-label="تحليل المشكلة من النص المدخل" title="تحليل المشكلة (Ctrl+Enter)"><span>حلّل المشكلة</span></button>
+        <button id="generateBtn" aria-label="توليد برومبت احترافي" title="توليد البرومبت (Ctrl+Enter)"><span>أنشئ برومبت احترافي</span></button>
+        <button id="copyBtn" aria-label="نسخ البرومبت الناتج" title="نسخ البرومبت للحافظة"><span>نسخ البرومبت</span></button>
+      </div>
+    </section>
+
+    <section class="panel output-panel">
+      <h2>نتائج التحليل</h2>
+      <div id="analysis" class="card placeholder">اضغط "حلّل المشكلة" لبدء التشخيص.</div>
+
+      <h2>البرومبت الناتج</h2>
+      <pre id="result" class="card placeholder"></pre>
+
+      <h3>معاينة سريعة (مثال)</h3>
+      <div id="preview" class="card small">لا توجد بيانات للعرض.</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <small>ICODE — مولّد برومبتات لتطوير المواقع • جاهز للتشغيل محلياً</small>
+    </div>
+  </footer>
+
+  <!-- Canvas for interactive background (WebGL Tendrils) -->
+  <canvas id="backgroundCanvas"></canvas>
+
+  <!-- WebGL Shaders for Tendrils Effect -->
+  <script id="vertex-shader" type="x-shader/x-vertex">
+    attribute vec2 a_position;
+    void main() {
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+  </script>
+  <script id="fragment-shader" type="x-shader/x-fragment">
+    #ifdef GL_ES
+    precision highp float;
+    #endif
+
+    uniform vec2 u_resolution;
+    uniform vec2 u_mouse;
+    uniform float u_time;
+
+    vec3 palette3(float t, float factor) {
+        // ألوان متناسقة مع التصميم الداكن (#6ee7b7, #4ade80)
+        vec3 a = vec3(0.4, 0.9, 0.7) + 0.2 * sin(vec3(0.1, 0.3, 0.5) * factor);
+        vec3 b = vec3(0.3, 0.8, 0.6) + 0.2 * cos(vec3(0.2, 0.4, 0.6) * factor);
+        vec3 c = vec3(1.0) + 0.5 * sin(vec3(0.3, 0.7, 0.9) * factor);
+        vec3 d = vec3(0.25, 0.4, 0.55) + 0.2 * cos(vec3(0.5, 0.6, 0.7) * factor);
+        return a + b * cos(6.28318 * (c * t + d));
+    }
+
+    void main() {
+        vec2 st = (gl_FragCoord.xy / u_resolution.xy) * 2.0 - 1.0;
+        st.x *= u_resolution.x/u_resolution.y;
+        vec3 color = vec3(0.0);
+
+        for (float i = 1.0; i < 6.0; i++) {
+            vec2 st0 = st;
+            float sgn = 1.0 - 2.0 * mod(i, 2.0);
+            float t = u_time * 0.02 - float(i);
+            st0 *= mat2(cos(t), sin(t), -sin(t), cos(t));
+
+            float R = length(st0);
+            float d = R * i;
+            float angle = atan(st0.y, st0.x) * 3.0;
+
+            vec3 pal = palette3(-exp((length(d) * -0.9)), abs(d) * 0.4);
+
+            float radial = exp(-R); 
+            radial *= smoothstep(1.2, 0.5, R);
+            pal *= radial;
+
+            float phase = -(d + sgn * angle) + u_time * 0.3;
+            float v = sin(phase);
+            v = max(abs(v), 0.02);
+            float w = pow(0.02 / v, 0.8);
+
+            color += pal * w;
+        }
+
+        // تقليل الشدة لتناسب الخلفية
+        color *= 0.6;
+        gl_FragColor = vec4(color, 0.7);
+    }
+  </script>
+
+  <script src="js/background.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // تحميل إعدادات API المحفوظة عند تحميل الصفحة
+    document.addEventListener('DOMContentLoaded', () => {
+      const el = id => document.getElementById(id);
+      if(typeof apiClient !== 'undefined') {
+        const settings = apiClient.getSettings();
+        if(settings.provider && el('apiProvider')) {
+          el('apiProvider').value = settings.provider;
+        }
+      }
+      // لا نعرض API key المحفوظ لأسباب أمنية
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" preserveAspectRatio="none">
+  <rect width="1200" height="400" fill="#071018"/>
+  <g transform="translate(60,40)" fill="none" stroke="#173a3b" stroke-width="2">
+    <path d="M0 200 Q200 50 400 200 T800 200 T1200 200" opacity="0.45"/>
+  </g>
+  <text x="70" y="210" fill="#7fe8c4" font-size="42" font-family="Cairo, sans-serif">مولّد برومبتات لتطوير المواقع — ICODE</text>
+</svg>

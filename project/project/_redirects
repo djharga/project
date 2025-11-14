@@ -1,0 +1,5 @@
+# Netlify Redirects
+# Fallback للصفحات غير الموجودة
+
+/*    /index.html   200
+

@@ -1,0 +1,22 @@
+{
+  "name": "icode-prompt-generator",
+  "version": "1.0.0",
+  "description": "مولّد برومبتات احترافي لتحويل الوصف البشري إلى برومبتات AI لتطوير المواقع",
+  "main": "project/index.html",
+  "scripts": {
+    "start": "npx http-server project -p 8080 -o",
+    "dev": "npx live-server project --port=8080 --open=/index.html"
+  },
+  "keywords": [
+    "prompt",
+    "generator",
+    "ai",
+    "web-development",
+    "arabic"
+  ],
+  "author": "ICODE",
+  "license": "MIT",
+  "devDependencies": {},
+  "dependencies": {}
+}
+
